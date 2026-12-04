@@ -1,2 +1,2 @@
-/* Solo URL del proyecto dedicado y clave PUBLICABLE. Nunca una clave secreta. */
-window.IFS_CONFIG = {url:'',key:''};
+/* Clave publicable del proyecto dedicado. La autorización se aplica en el servidor. */
+window.IFS_CONFIG = {"url":"https://tmfxbylremwcifrrslvh.supabase.co","key":"sb_publishable_Hnhlzq8glp3teKr8OJBLYg_qKKvVaJl"};

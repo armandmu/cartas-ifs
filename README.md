@@ -16,7 +16,7 @@ Herramienta de apoyo durante sesiones IFS. No es un instrumento diagnóstico ni 
 ## Instalación y publicación
 Supabase compartido con Cartas Proyectivas: mesa-cope. Las migraciones inicial, V2 y V3 están aplicadas. No repetir los SQL históricos. No se crearon nuevas cuentas durante las migraciones, proyectos ni suscripciones. El acceso invitado ordinario utiliza Auth anónima (crea una identidad técnica cuando se usa). No cambiar ajustes globales sin evaluar otras aplicaciones.
 
-Fuente canónica de la web: docs/index.html. Las entradas index.html y web/index.html redirigen conservando consulta y fragmento. docs/config.js contiene únicamente configuración de cliente y clave pública. GitHub Pages está activo.
+Fuente canónica de la web: index.html en la raíz, publicada por GitHub Pages desde main / (root). Las rutas antiguas docs/ y web/ redirigen a la raíz conservando consulta y fragmento. config.js contiene únicamente configuración de cliente y clave pública.
 
 ## Privacidad y límites
 Los nombres libres, anotaciones clínicas, campos de cierre, recorrido de sesión, polarización y texto corporal permanecen en RAM de cada pestaña. No se comparten ni guardan automáticamente. Un borrador JSON local opcional puede recuperarse en la misma sesión activa; tratarlo como información potencialmente sensible. El tablero compartido contiene cartas genéricas, atributos visuales, relaciones y, si se autoriza expresamente, zonas corporales. El consentimiento de entrada no sustituye la evaluación clínica ni la base jurídica, información de privacidad o revisión del tratamiento de datos.

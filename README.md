@@ -1,32 +1,25 @@
 # Cartas IFS · Mi sistema interno
 
-Versión de prueba 0.1.0. Repositorio privado, independiente de Cartas Proyectivas. 25 cartas ilustradas mediante símbolos SVG originales y fichas clínicas de elaboración propia.
+Versión 2.0 de prueba · 4 de diciembre de 2026.
 
-## Estado a 4 de diciembre de 2026
-- Autenticación compartida con Cartas Proyectivas: proyecto Supabase existente `mesa-cope` (`xddrmhperdrqxjicscsv`).
-- Migración `database/instalar-en-mesa-cope.sql` aplicada correctamente. No volver a ejecutar.
-- 25 fichas, una cuenta profesional existente autorizada, tablas privadas con RLS y sin acceso directo, RPC autorizada.
-- Limpieza de sesiones expiradas programada cada 10 minutos en el mismo proyecto; trabajo registrado y activo, primera ejecución aún no verificada.
-- Pruebas SQL con identidades simuladas a partir de cuentas existentes y transacción revertida: creación, invitación, guardado, aislamiento de terceros, privacidad de fichas, pausa y cierre correctos. Cero sesiones IFS después de las pruebas; 43 cuentas Auth antes y después, una no anónima. No se crearon usuarios, proyectos ni se modificaron objetos COPE.
-- Frontend configurado para mesa-cope. Todavía sin publicación web ni validación HTTP de autenticación en dos dispositivos. No utilizar con pacientes reales hasta revisar seguridad, tratamiento de datos y contenidos.
-- El proyecto dedicado de pruebas anterior permanece intacto. No se ha eliminado ni pausado.
+**Aplicación:** https://armandmu.github.io/cartas-ifs/
 
-## Archivos
-- `prototype/index.html`: demostración local sin backend.
-- `web/index.html`: acceso profesional y por invitación, tablero sincronizado, bloqueo, cierre, caducidad y fichas clínicas solicitadas al servidor.
-- `web/config.js`: URL y clave pública del cliente. Nunca añadir service role o claves secretas.
-- `database/instalar-en-mesa-cope.sql`: instalación ya aplicada en mesa-cope.
-- `database/setup.sql`: esquema histórico del proyecto dedicado de pruebas; no ejecutar en mesa-cope.
-- `database/AUTENTICACION-COMPARTIDA.md`: estado y siguientes pasos.
+Herramienta de apoyo al profesional durante sesiones IFS. No es un instrumento diagnóstico ni un tratamiento autónomo.
 
-## Prueba local
-Desde la raíz, `python -m http.server 8000` (Windows: `py -m http.server 8000`). Abre http://localhost:8000/prototype/ para probar la maqueta; el estado permanece en memoria. Para probar el frontend conectado a Supabase, abre http://localhost:8000/web/ con las credenciales profesionales existentes. No usar datos de pacientes. La entrada remota del invitado usa Auth anónima y genera una identidad técnica: no probarla hasta autorizar esa creación.
+## Funciones
+60 cartas (incluido un símbolo opcional para Self), relaciones entre cartas, selección múltiple, pausa del paciente, control de sesión, rotación de invitaciones, fichas individuales, seis F, exploración del Self y mapa corporal, biblioteca profesional de 12 guías y 27 prácticas originales, cierre, exportación JSON voluntaria y presentación.
 
-## Pendiente antes de uso real
-1. Publicar exclusivamente `web/` en alojamiento HTTPS autorizado, sin exponer el repositorio ni las fichas clínicas privadas. GitHub Pages no está habilitado; no cambiar visibilidad ni contratar servicios.
-2. Verificar configuración Auth existente y probar acceso profesional, invitación, desconexión, conflictos de revisión, cierre y caducidad con dos dispositivos. No cambiar configuración global de mesa-cope sin revisar impacto en Cartas Proyectivas.
-3. Verificar ejecución del trabajo de limpieza y revisar retención de logs, copias de seguridad, identidades anónimas y requisitos de protección de datos sanitarios. El cierre elimina el tablero de la tabla, no garantiza el borrado instantáneo de copias de seguridad.
-4. Revisión profesional de fichas y ejercicios. No almacenar nombres, notas, historiales ni texto libre en modo remoto. Las cartas no son test diagnóstico; no ofrecer trabajo profundo de trauma como tarea autónoma.
+## Instalación y publicación
+Supabase compartido con Cartas Proyectivas: mesa-cope. La migración inicial y las migraciones V2 ya están aplicadas. No repetir database/instalar-en-mesa-cope.sql. No se crearon nuevas cuentas durante las migraciones ni nuevos proyectos o suscripciones. El acceso invitado ordinario utiliza Auth anónima (crea una identidad técnica cuando se usa). No cambiar ajustes globales sin evaluar las otras aplicaciones.
 
-## Fuentes
-Ver `prototype/README.md`. El material clínico es original y adaptado a la biblioteca IFS (Schwartz, Earley, Weiss, Sweezy y Fisher como complemento); no reproduce PDFs ni imágenes de los manuales. Las categorías son hipótesis funcionales, no tipos fijos. El Self no se clasifica como parte.
+El HTML de referencia es index.html; docs/index.html y web/index.html son copias de publicación que deben tener el mismo blob en cada commit. config.js utiliza exclusivamente la clave pública. GitHub Pages está activo. Mantener sincronizadas las tres rutas hasta fijar una única fuente de publicación.
+
+## Privacidad y límites
+Los nombres libres, fichas individuales, cualidades Self, mapa corporal y campos de cierre permanecen en memoria de la pestaña; no se sincronizan ni se guardan tras recargar. El mapa compartido contiene cartas genéricas, coordenadas y relaciones tipificadas; pueden ser datos de salud en contexto. El invitado conserva temporalmente credenciales técnicas en sessionStorage para reconectar en la misma pestaña, hasta caducidad; se limpian al salir. No introducir identificadores ni datos de historia clínica. Exportar solo con autorización y guardar de forma segura.
+
+Las nuevas guías se sirven por RPC tras validar la cuenta profesional. El repositorio es público: el historial contiene material clínico de elaboración propia previamente publicado, incluida una revisión anterior de V2. La separación actual del backend no vuelve privado el historial. No subir libros, datos de pacientes ni secretos. La limpieza de sesiones expiradas se realiza por pg_cron; no elimina automáticamente identidades anónimas. Verificar retención de logs, backups, cuotas y protección de datos antes de uso real.
+
+## Pruebas y revisión
+Sintaxis JavaScript comprobada. Pruebas SQL en transacción revertida con identidades simuladas de cuentas existentes: 60 fichas, creación, invitación, relaciones, pausa, bloqueo de guardado, renovación y exclusión del invitado anterior, cierre. No quedan datos de prueba. Falta prueba de extremo a extremo desde dos navegadores con credenciales reales, caducidad, reconexión, accesibilidad y revisión clínica de las nuevas fichas y ejercicios. No utilizar con pacientes reales hasta esa validación.
+
+Las propuestas son adaptaciones originales, no transcripciones ni protocolos validados. Referencias orientativas: Schwartz, Introduction to the Internal Family Systems Model, caps. 1–4; Weiss, Self-Therapy Workbook, caps. 5–8 y 19; Earley, Resolving Inner Conflict, caps. 3 y 7.

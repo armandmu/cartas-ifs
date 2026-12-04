@@ -1,17 +1,19 @@
-# Migración a autenticación compartida
-Objetivo: reutilizar Supabase de Cartas Proyectivas (xddrmhperdrqxjicscsv) y las credenciales existentes del psicólogo. El frontend de IFS usa ahora esa URL y la clave pública ya publicada por Cartas Proyectivas. No crear usuarios nuevos ni modificar las tablas cope_*.
-Estado: pendiente de ejecutar la instalación IFS en el proyecto compartido. El conector de Supabase de esta conversación no tiene permisos sobre ese proyecto. El proyecto de pruebas tmfxbylremwcifrrslvh no se elimina ni se pausa hasta comprobar la migración.
-1. Verificar en el SQL Editor del proyecto compartido que no existen el esquema ifs_private ni la función public.ifs_call. Si existen, detenerse y revisar el contenido antes de ejecutar.
-2. Revisar y ejecutar database/setup.sql únicamente en ese proyecto, con un rol administrador. Este script crea tablas y funciones IFS independientes y 25 fichas; no modifica tablas cope_*. Las funciones requieren autenticación y comprueban pertenencia y permisos. La tabla ifs_private.therapists controla los permisos de profesional de IFS.
-3. En Authentication > Users, localizar el UUID de la cuenta profesional EXISTENTE de Cartas Proyectivas. Sustituir UUID_DEL_PSICOLOGO en la consulta siguiente y ejecutarla:
-```sql
-insert into ifs_private.therapists (user_id)
-select id from auth.users
-where id = 'UUID_DEL_PSICOLOGO'::uuid
-and is_anonymous is false
-on conflict do nothing;
-```
-Comprobar que se insertó exactamente el usuario elegido. No compartir contraseñas ni claves privadas.
-4. Verificar que ya están habilitados los accesos anónimos en ese proyecto; no cambiar su configuración global sin revisar impacto en las otras aplicaciones.
-5. Revisar database/cleanup.sql; instalar el trabajo de limpieza solo de ifs_private.sessions expiradas si no existe el trabajo con el mismo nombre. Nunca modificar otros trabajos.
-6. Repetir pruebas de acceso, invitación, aislamiento, pausa y cierre en el proyecto compartido antes de utilizar con pacientes. Después, desplegar solo web/ por HTTPS, manteniendo el repositorio privado. Revisar condiciones de tratamiento de datos, registros, copias de seguridad y cuotas del plan compartido.
+# Autenticación compartida — estado de instalación
+
+4 de diciembre de 2026. Proyecto `mesa-cope` (`xddrmhperdrqxjicscsv`), compartido con Cartas Proyectivas.
+
+## Completado
+- `database/instalar-en-mesa-cope.sql` aplicado. No repetir.
+- Esquema `ifs_private` y RPC `public.ifs_call` instalados. 25 fichas, una cuenta profesional existente autorizada.
+- RLS habilitado en las tres tablas privadas, sin permisos directos para el cliente; RPC no ejecutable por el rol anon sin autenticación.
+- Prueba SQL con identidades simuladas de cuentas existentes, revertida: creación, invitación, guardado, privacidad de fichas, aislamiento, pausa y cierre. Cero sesiones persistentes, 43 cuentas Auth antes y después.
+- `pg_cron` habilitado y un único trabajo activo `ifs-expired-sessions` cada diez minutos para borrar exclusivamente sesiones IFS expiradas. Ejecución programada aún sin verificar.
+- No se modificaron tablas ni funciones COPE. No se crearon usuarios ni proyectos nuevos. El proyecto dedicado anterior permanece sin cambios.
+
+## Pendiente
+- Validar configuración Auth actual, inicio de sesión HTTP, funcionamiento en dos dispositivos y expiración efectiva. La entrada del invitado utiliza autenticación anónima, que crea una identidad técnica; no ejecutar esa prueba sin autorización para crearla. No se requiere cuenta profesional nueva.
+- Publicar únicamente `web/` por HTTPS en alojamiento autorizado. Repositorio privado, GitHub Pages no habilitado. Mantener privadas las fichas y el resto del código. No contratar servicios ni crear proyectos adicionales.
+- Revisar protección de datos sanitarios, retención, copias de seguridad y cuotas del proyecto compartido antes de utilizar con pacientes.
+
+## Avisos
+El asesor de seguridad señala RLS sin políticas directas en las tablas IFS: es intencional, ya que el acceso se controla mediante la RPC. También existen avisos sobre funciones/políticas COPE y protección de contraseñas; no se han modificado por quedar fuera del alcance de IFS.

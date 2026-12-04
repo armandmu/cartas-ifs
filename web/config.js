@@ -1,2 +1,2 @@
-/* Clave publicable del proyecto dedicado. La autorización se aplica en el servidor. */
-window.IFS_CONFIG = {"url":"https://tmfxbylremwcifrrslvh.supabase.co","key":"sb_publishable_Hnhlzq8glp3teKr8OJBLYg_qKKvVaJl"};
+/* Autenticación compartida con Cartas Proyectivas. Solo clave pública del cliente. */
+window.IFS_CONFIG = {"url":"https://xddrmhperdrqxjicscsv.supabase.co","key":"sb_publishable_erU4mKonRBgk_N4H7N_SjQ_WMsFmkxw"};

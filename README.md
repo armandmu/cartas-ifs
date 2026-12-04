@@ -1,3 +1,6 @@
+# Estado actual: migración de autenticación
+El frontend apunta al proyecto de Cartas Proyectivas para reutilizar las cuentas existentes. La instalación SQL y autorización IFS en dicho proyecto están pendientes; consultar [guía de migración](database/AUTENTICACION-COMPARTIDA.md). El proyecto dedicado de pruebas descrito más abajo se conserva temporalmente. No usar con pacientes reales todavía.
+
 # Cartas IFS · Mi sistema interno
 
 Primera versión 0.1.0, independiente de Cartas Proyectivas. Repositorio privado. Diseño con 25 cartas ilustradas mediante símbolos SVG originales, referencias a la biblioteca IFS privada y fichas clínicas de elaboración propia.

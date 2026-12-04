@@ -1,30 +1,32 @@
-# Estado actual: migración de autenticación
-El frontend apunta al proyecto de Cartas Proyectivas para reutilizar las cuentas existentes. La instalación SQL y autorización IFS en dicho proyecto están pendientes; consultar [guía de migración](database/AUTENTICACION-COMPARTIDA.md). El proyecto dedicado de pruebas descrito más abajo se conserva temporalmente. No usar con pacientes reales todavía.
-
 # Cartas IFS · Mi sistema interno
 
-Primera versión 0.1.0, independiente de Cartas Proyectivas. Repositorio privado. Diseño con 25 cartas ilustradas mediante símbolos SVG originales, referencias a la biblioteca IFS privada y fichas clínicas de elaboración propia.
+Versión de prueba 0.1.0. Repositorio privado, independiente de Cartas Proyectivas. 25 cartas ilustradas mediante símbolos SVG originales y fichas clínicas de elaboración propia.
 
-## Estado
-- `prototype/index.html`: demostración local ya preparada, sin backend; solo datos ficticios.
-- `web/index.html`: aplicación remota preparada, con acceso de profesional y paciente por invitación, tablero sincronizado por consulta periódica, bloqueo, cierre, caducidad y fichas clínicas solicitadas al servidor.
-- `database/setup.sql`: esquema SQL y fichas del profesional. Aplicado en el proyecto dedicado cartas-ifs. No instalar en otros proyectos existentes.
-- `web/config.js`: URL y clave publicable del proyecto dedicado. No hay claves secretas en el repositorio.
-- Supabase dedicado provisionado con coste incremental cotizado de 0 USD/mes. Sin despliegue web. No usar con pacientes reales hasta validar seguridad, accesos, tratamiento de datos y contenidos.
+## Estado a 4 de diciembre de 2026
+- Autenticación compartida con Cartas Proyectivas: proyecto Supabase existente `mesa-cope` (`xddrmhperdrqxjicscsv`).
+- Migración `database/instalar-en-mesa-cope.sql` aplicada correctamente. No volver a ejecutar.
+- 25 fichas, una cuenta profesional existente autorizada, tablas privadas con RLS y sin acceso directo, RPC autorizada.
+- Limpieza de sesiones expiradas programada cada 10 minutos en el mismo proyecto; trabajo registrado y activo, primera ejecución aún no verificada.
+- Pruebas SQL con identidades simuladas a partir de cuentas existentes y transacción revertida: creación, invitación, guardado, aislamiento de terceros, privacidad de fichas, pausa y cierre correctos. Cero sesiones IFS después de las pruebas; 43 cuentas Auth antes y después, una no anónima. No se crearon usuarios, proyectos ni se modificaron objetos COPE.
+- Frontend configurado para mesa-cope. Todavía sin publicación web ni validación HTTP de autenticación en dos dispositivos. No utilizar con pacientes reales hasta revisar seguridad, tratamiento de datos y contenidos.
+- El proyecto dedicado de pruebas anterior permanece intacto. No se ha eliminado ni pausado.
 
-## Probar la maqueta
-Desde la raíz, `python -m http.server 8000`; abre http://localhost:8000/prototype/. En Windows puede ser `py -m http.server 8000`. Abre la vista paciente desde el botón, en el mismo navegador. El estado se mantiene en memoria; cerrar las ventanas lo pierde. No hay autenticación en la maqueta.
+## Archivos
+- `prototype/index.html`: demostración local sin backend.
+- `web/index.html`: acceso profesional y por invitación, tablero sincronizado, bloqueo, cierre, caducidad y fichas clínicas solicitadas al servidor.
+- `web/config.js`: URL y clave pública del cliente. Nunca añadir service role o claves secretas.
+- `database/instalar-en-mesa-cope.sql`: instalación ya aplicada en mesa-cope.
+- `database/setup.sql`: esquema histórico del proyecto dedicado de pruebas; no ejecutar en mesa-cope.
+- `database/AUTENTICACION-COMPARTIDA.md`: estado y siguientes pasos.
 
-## Preparación de la sesión remota (pendiente)
-1. Proyecto Supabase dedicado activo (Europa occidental), esquema aplicado y frontend configurado. No reutilizar la secretaria IA.
-2. Crear usuario profesional de Auth y añadir su UUID a la tabla privada de profesionales. Habilitar acceso anónimo para invitados, deshabilitar registro ordinario, revisar límites y protección contra abusos. Probar acceso anónimo y permisos con cuentas de prueba.
-3. `web/config.js` ya tiene URL y clave publicable; nunca añadir service role/secret. Autenticación en memoria: si se recarga la ventana invitada se requiere una nueva sesión; profesional puede recuperar la activa. La invitación aleatoria de 128 bits es de un solo invitado y caduca a las 2 h. El paciente no recibe las fichas clínicas del servidor. La pausa y el cierre se verifican en servidor.
-4. Desplegar únicamente el directorio `web/`, no el repositorio entero (contiene las fichas privadas y el prototipo). HTTPS obligatorio. Mantener el código en privado.
-5. Probar con dos navegadores/dispositivos, pérdida de red, conflicto de revisión, cierre, expiración, acceso sin pertenencia y acceso a fichas con invitado. Limpieza de sesiones expiradas programada cada 10 minutos en el proyecto dedicado (ejecución todavía pendiente de comprobación); revisar eliminación de usuarios anónimos huérfanos, revisar retención de logs y tratamiento de datos sanitarios. El cierre elimina el tablero de la tabla, no garantiza el borrado instantáneo de copias de seguridad.
-6. Revisión profesional de todas las fichas y ejercicios antes de uso real. No almacenar nombres, notas, historiales ni texto libre en el modo remoto. Las cartas no son test diagnóstico. No ofrecer trabajo profundo de trauma como tarea autónoma.
+## Prueba local
+Desde la raíz, `python -m http.server 8000` (Windows: `py -m http.server 8000`). Abre http://localhost:8000/prototype/ para probar la maqueta; el estado permanece en memoria. Para probar el frontend conectado a Supabase, abre http://localhost:8000/web/ con las credenciales profesionales existentes. No usar datos de pacientes. La entrada remota del invitado usa Auth anónima y genera una identidad técnica: no probarla hasta autorizar esa creación.
+
+## Pendiente antes de uso real
+1. Publicar exclusivamente `web/` en alojamiento HTTPS autorizado, sin exponer el repositorio ni las fichas clínicas privadas. GitHub Pages no está habilitado; no cambiar visibilidad ni contratar servicios.
+2. Verificar configuración Auth existente y probar acceso profesional, invitación, desconexión, conflictos de revisión, cierre y caducidad con dos dispositivos. No cambiar configuración global de mesa-cope sin revisar impacto en Cartas Proyectivas.
+3. Verificar ejecución del trabajo de limpieza y revisar retención de logs, copias de seguridad, identidades anónimas y requisitos de protección de datos sanitarios. El cierre elimina el tablero de la tabla, no garantiza el borrado instantáneo de copias de seguridad.
+4. Revisión profesional de fichas y ejercicios. No almacenar nombres, notas, historiales ni texto libre en modo remoto. Las cartas no son test diagnóstico; no ofrecer trabajo profundo de trauma como tarea autónoma.
 
 ## Fuentes
 Ver `prototype/README.md`. El material clínico es original y adaptado a la biblioteca IFS (Schwartz, Earley, Weiss, Sweezy y Fisher como complemento); no reproduce PDFs ni imágenes de los manuales. Las categorías son hipótesis funcionales, no tipos fijos. El Self no se clasifica como parte.
-
-## Verificación de base de datos
-25 fichas cargadas. Pruebas SQL con identidades ficticias dentro de una transacción revertida: creación de sesión, entrada con invitación, lectura y guardado, aislamiento frente a terceros, exclusión de la guía clínica para invitados, pausa y cierre correctos. No quedan usuarios ni sesiones de prueba. El Security Advisor informa de RLS sin políticas directas (intencional: tablas privadas sin acceso directo, RPC con autorización). Falta validar Auth HTTP y navegador con dos dispositivos, caducidad real y requisitos de privacidad. La configuración de Auth debe hacerse en el panel de Supabase; no se ha habilitado el acceso anónimo ni registrado al profesional mediante el conector.
